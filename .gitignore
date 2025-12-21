@@ -1,0 +1,39 @@
+# Dependencies
+node_modules
+package-lock.json
+
+# Build output
+/build
+/dist
+
+# Environment variables (SENSITIVE!)
+.env
+.env.local
+.env.*.local
+backend/.env
+backend/.env.local
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+/tmp/*.log
+
+# IDE
+.DS_Store
+.idea
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+Thumbs.db
+
+# Vite
+vite.config.*s.*
+.vite
+
+# Sensitive documentation (remove if you want to share)
+IONOS-SETUP.md
