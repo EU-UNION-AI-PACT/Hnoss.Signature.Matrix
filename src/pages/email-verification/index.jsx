@@ -13,6 +13,11 @@ const EmailVerification = () => {
   const [userEmail, setUserEmail] = useState('benutzer@beispiel.de');
   const [showInstructions, setShowInstructions] = useState(false);
   const [resendCount, setResendCount] = useState(0);
+  const [showSupportModal, setShowSupportModal] = useState(false);
+  const [supportMessage, setSupportMessage] = useState('');
+  const [supportName, setSupportName] = useState('');
+  const [supportEmail, setSupportEmail] = useState('');
+  const [isSendingSupport, setIsSendingSupport] = useState(false);
 
   // Mock verification process simulation
   useEffect(() => {
@@ -49,6 +54,45 @@ const EmailVerification = () => {
       setUserEmail(newEmail);
       setVerificationStatus('sent');
       console.log('E-Mail-Adresse aktualisiert:', newEmail);
+    }
+  };
+
+  const handleSupportSubmit = async (e) => {
+    e.preventDefault();
+    setIsSendingSupport(true);
+
+    try {
+      const response = await fetch(import.meta.env.VITE_EMAIL_API_ENDPOINT || 'http://localhost:3005/api/notifications', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          data: {
+            type: 'support',
+            userName: supportName,
+            userEmail: supportEmail,
+            message: supportMessage,
+            timestamp: new Date().toISOString(),
+            page: 'Email Verification'
+          }
+        }),
+      });
+
+      if (response.ok) {
+        alert('Support-Anfrage erfolgreich gesendet! ✓');
+        setSupportMessage('');
+        setSupportName('');
+        setSupportEmail('');
+        setShowSupportModal(false);
+      } else {
+        throw new Error('Fehler beim Senden');
+      }
+    } catch (error) {
+      console.error('Support-Fehler:', error);
+      alert('Fehler beim Senden der Support-Anfrage. Bitte versuchen Sie es später erneut.');
+    } finally {
+      setIsSendingSupport(false);
     }
   };
 
@@ -251,7 +295,7 @@ const EmailVerification = () => {
                     iconName="MessageCircle"
                     iconPosition="left"
                     iconSize={14}
-                    onClick={() => console.log('Support kontaktieren')}
+                    onClick={() => setShowSupportModal(true)}
                     className="w-full"
                   >
                     Support kontaktieren
@@ -280,6 +324,132 @@ const EmailVerification = () => {
           </div>
         </div>
       </div>
+
+      {/* Support Modal - Matrix Style */}
+      {showSupportModal && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center">
+          {/* Backdrop */}
+          <div 
+            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+            onClick={() => setShowSupportModal(false)}
+          />
+          
+          {/* Modal Content */}
+          <div className="relative w-full max-w-4xl mb-0 animate-slide-up">
+            <div className="bg-gradient-to-br from-gray-900/95 via-gray-800/95 to-gray-900/95 backdrop-blur-md border-t-2 border-primary/30 shadow-2xl">
+              {/* Matrix Effect Top Border */}
+              <div className="h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-50" />
+              
+              <div className="p-8">
+                {/* Header */}
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-3">
+                    <Icon name="MessageCircle" className="w-6 h-6 text-primary" />
+                    <h3 className="text-2xl font-bold text-primary">Support kontaktieren</h3>
+                  </div>
+                  <button
+                    onClick={() => setShowSupportModal(false)}
+                    className="text-gray-400 hover:text-primary transition-colors"
+                  >
+                    <Icon name="X" className="w-6 h-6" />
+                  </button>
+                </div>
+
+                {/* Form */}
+                <form onSubmit={handleSupportSubmit} className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Name Field */}
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300 mb-2">
+                        Name
+                      </label>
+                      <input
+                        type="text"
+                        value={supportName}
+                        onChange={(e) => setSupportName(e.target.value)}
+                        required
+                        className="w-full px-4 py-3 bg-gray-800/50 border border-primary/20 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
+                        placeholder="Ihr Name"
+                      />
+                    </div>
+
+                    {/* Email Field */}
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300 mb-2">
+                        E-Mail
+                      </label>
+                      <input
+                        type="email"
+                        value={supportEmail}
+                        onChange={(e) => setSupportEmail(e.target.value)}
+                        required
+                        className="w-full px-4 py-3 bg-gray-800/50 border border-primary/20 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
+                        placeholder="ihre@email.de"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Message Field */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Nachricht
+                    </label>
+                    <textarea
+                      value={supportMessage}
+                      onChange={(e) => setSupportMessage(e.target.value)}
+                      required
+                      rows={5}
+                      className="w-full px-4 py-3 bg-gray-800/50 border border-primary/20 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors resize-none"
+                      placeholder="Beschreiben Sie Ihr Anliegen..."
+                    />
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex gap-3 pt-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setShowSupportModal(false)}
+                      className="flex-1"
+                      disabled={isSendingSupport}
+                    >
+                      Abbrechen
+                    </Button>
+                    <Button
+                      type="submit"
+                      className="flex-1 bg-primary hover:bg-primary/90"
+                      disabled={isSendingSupport}
+                    >
+                      {isSendingSupport ? (
+                        <>
+                          <Icon name="Loader2" className="w-4 h-4 animate-spin" />
+                          Wird gesendet...
+                        </>
+                      ) : (
+                        <>
+                          <Icon name="Send" className="w-4 h-4" />
+                          Nachricht senden
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </form>
+
+                {/* Info Text */}
+                <div className="mt-4 flex items-start gap-2 text-sm text-gray-400">
+                  <Icon name="Info" className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                  <p>
+                    Ihre Anfrage wird an unser Support-Team gesendet. Wir melden uns in der Regel innerhalb von 24 Stunden bei Ihnen.
+                  </p>
+                </div>
+              </div>
+
+              {/* Matrix Effect Bottom Border */}
+              <div className="h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-50" />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
