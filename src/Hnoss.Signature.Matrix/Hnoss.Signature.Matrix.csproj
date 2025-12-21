@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Title>Hnoss Signature Matrix</Title>
+    <Description>A cryptographic signature matrix library for secure digital signatures using matrix-based operations</Description>
+    <Authors>EU-UNION-AI-PACT</Authors>
+    <Company>EU-UNION-AI-PACT</Company>
+    <Product>Hnoss.Signature.Matrix</Product>
+    <PackageId>Hnoss.Signature.Matrix</PackageId>
+    <Version>1.0.0</Version>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/EU-UNION-AI-PACT/Hnoss.Signature.Matrix</RepositoryUrl>
+    <PackageTags>cryptography;signature;matrix;security;hnoss</PackageTags>
+  </PropertyGroup>
+
+</Project>
